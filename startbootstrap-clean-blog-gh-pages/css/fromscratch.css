@@ -1,0 +1,53 @@
+/* Original stylesheet for scratch.html. It uses no Bootstrap theme or styles. */
+:root {
+    --plum: #563247;
+    --berry: #8a4f69;
+    --sage: #6c8060;
+    --sage-light: #e7ecdf;
+    --rose: #f4e7e9;
+    --cream: #fbf7ef;
+    --paper: #fffdf9;
+    --ink: #30292e;
+    --muted: #655b61;
+    --line: #e1d8d8;
+    --gold: #d5a953;
+    --page-width: 1080px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+    margin: 30px;
+    background-color: var(--cream);
+    color: var(--ink);
+    font-family: "Trebuchet MS", Arial, sans-serif;
+    line-height: 1.7;
+}
+a { color: var(--plum); text-underline-offset: .2em; }
+a:hover { color: var(--berry); }
+a:focus-visible { outline: 3px solid #176090; outline-offset: 4px; }
+img { max-width: 300px; height: auto; display:block}
+
+.page-shell { max-width: var(--page-width); margin: 0 auto; padding: 0 1.4rem; }
+.site-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--line);
+}
+.site-name { color: var(--plum); font-family: Georgia, "Times New Roman", serif; font-size: 1.16rem; font-weight: bold; text-decoration: none; }
+.nav-links { display: flex; flex-wrap: wrap; gap: 1.15rem; }
+.nav-links a { font-size: .93rem; font-weight: bold; }
+
+.hero { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 2rem; padding: 3rem 0; }
+.hero-copy { padding: .7rem 0; }
+.eyebrow { margin: 0 0 .4rem; color: var(--berry); font-size: .76rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+
+/* Desktop */
+.tableau-frame { min-height: 600px; }
+.tableau-frame iframe { height: 600px; width:100% }
+
+.video-frame iframe{ width:50% }
+

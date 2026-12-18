@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Grow a garden with gratitude prompts, save blooms in a greenhouse, and earn coins by selling mature plants." />
+    <title>The Gratitude Garden</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #24352c;
+            --muted: #58685c;
+            --leaf: #426b4f;
+            --leaf-dark: #2f503a;
+            --cream: #f6f4eb;
+            --paper: #fffefa;
+            --line: #d9e1d4;
+            --gold: #efc76a;
+            --focus: #155f91;
+            --sale: #8a493b;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: var(--cream);
+            color: var(--ink);
+            font-family: Georgia, "Times New Roman", serif;
+            line-height: 1.6;
+        }
+        a { color: var(--leaf-dark); }
+        a:focus-visible, button:focus-visible, input:focus-visible,
+        select:focus-visible, textarea:focus-visible {
+            outline: 3px solid var(--focus);
+            outline-offset: 3px;
+        }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            max-width: 1100px;
+            margin: auto;
+            padding: 1rem 1.25rem;
+        }
+        .topbar a { font-weight: 700; text-decoration-thickness: 1px; }
+        .brand { text-decoration: none; letter-spacing: .02em; }
+        .hero { padding: 3rem 1.25rem 3.5rem; background: #e7eddf; text-align: center; }
+        .hero-inner, main { max-width: 1000px; margin: auto; }
+        .hero .icon { font-size: 3rem; }
+        h1, h2, h3 { line-height: 1.2; }
+        h1 { margin: .4rem 0; font-size: clamp(2rem, 6vw, 3.5rem); }
+        .hero p { max-width: 690px; margin: .75rem auto 0; color: #415447; font-size: 1.1rem; }
+        main { padding: 2rem 1.25rem 4rem; }
+        .intro-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+        .intro-row h2 { margin: 0; }
+        .stats { color: var(--muted); font-size: .95rem; text-align: right; }
+        .stats strong { color: var(--leaf-dark); }
+        .garden-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+            gap: 1rem;
+        }
+        .plant-card, .panel, .greenhouse-card {
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--paper);
+            box-shadow: 0 5px 18px rgb(40 60 45 / 6%);
+        }
+        .plant-card, .greenhouse-card { padding: 1.25rem; }
+        .plant-heading { display: flex; align-items: center; gap: .75rem; }
+        .plant-emoji { font-size: 2.5rem; }
+        .plant-card h3, .greenhouse-card h3 { margin: 0; }
+        .mature-badge {
+            display: inline-block;
+            margin-top: .25rem;
+            border-radius: 99px;
+            padding: .15rem .55rem;
+            background: #fff1c9;
+            color: #644b12;
+            font: 700 .8rem system-ui, sans-serif;
+        }
+        .stage-label { margin: .15rem 0 1rem; color: var(--muted); }
+        .progress-track { height: 9px; overflow: hidden; border-radius: 99px; background: #e5eadf; }
+        .progress-fill { height: 100%; border-radius: inherit; background: var(--leaf); transition: width .25s ease; }
+        .progress-caption { margin: .4rem 0 1rem; color: var(--muted); font-size: .9rem; }
+        .prompt-box { margin: .75rem 0; border-left: 4px solid var(--gold); padding: .55rem .75rem; background: #fff9e8; }
+        .prompt-box strong { display: block; margin-bottom: .15rem; }
+        .prompt-box p { margin: 0; }
+        .water-form label, .add-form label { display: block; margin-bottom: .35rem; font-weight: 700; }
+        textarea, select {
+            width: 100%;
+            border: 1px solid #aab8aa;
+            border-radius: 8px;
+            padding: .7rem .75rem;
+            background: white;
+            color: var(--ink);
+            font: inherit;
+        }
+        textarea { min-height: 76px; resize: vertical; }
+        .help-text { margin: .35rem 0 .7rem; color: var(--muted); font-size: .85rem; }
+        button {
+            border: 0;
+            border-radius: 8px;
+            padding: .7rem 1rem;
+            background: var(--leaf);
+            color: white;
+            font: 700 1rem system-ui, sans-serif;
+            cursor: pointer;
+        }
+        button:hover:not(:disabled) { background: var(--leaf-dark); }
+        button:disabled { cursor: default; background: #68776b; }
+        .button-secondary { background: #647467; }
+        .button-secondary:hover:not(:disabled) { background: #4b5b4e; }
+        .button-sale { background: var(--sale); }
+        .button-sale:hover:not(:disabled) { background: #67352b; }
+        .button-row { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+        .empty-garden, .empty-greenhouse { grid-column: 1 / -1; padding: 1.5rem; color: var(--muted); text-align: center; }
+        .panel { padding: 1.25rem; }
+        .panel h2 { margin: 0 0 .75rem; font-size: 1.4rem; }
+        .add-form { display: grid; gap: .75rem; }
+        .lower-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+            gap: 1rem;
+            margin-top: 1.25rem;
+        }
+        .greenhouse-section { margin-top: 2rem; }
+        .greenhouse-section .intro-row p { margin-bottom: 0; color: var(--muted); }
+        .greenhouse-scene {
+            overflow: hidden;
+            border: 8px solid #8c704f;
+            border-radius: 22px;
+            padding: 1rem 1rem 1.25rem;
+            background: linear-gradient(#f5e8c9, #e9d5ae);
+            box-shadow: inset 0 0 0 4px #fff5df, 0 8px 22px rgb(54 65 43 / 12%);
+        }
+        .greenhouse-roof {
+            width: 100%; height: 30px; margin-bottom: -1px;
+            background: #8c704f;
+            clip-path: polygon(0 100%, 50% 0, 100% 100%);
+        }
+        .greenhouse-window {
+            position: relative; overflow: hidden;
+            border: 9px solid #fff7e5;
+            border-radius: 190px 190px 12px 12px / 90px 90px 12px 12px;
+            padding: 2.6rem 1rem 1rem;
+            background-color: #d9edf0;
+            background-image:
+                linear-gradient(90deg, transparent 24%, rgb(255 250 233 / 83%) 24.5%, rgb(255 250 233 / 83%) 25.5%, transparent 26%, transparent 49%, rgb(255 250 233 / 83%) 49.5%, rgb(255 250 233 / 83%) 50.5%, transparent 51%, transparent 74%, rgb(255 250 233 / 83%) 74.5%, rgb(255 250 233 / 83%) 75.5%, transparent 76%),
+                linear-gradient(180deg, transparent 48%, rgb(255 250 233 / 83%) 49%, rgb(255 250 233 / 83%) 51%, transparent 52%),
+                radial-gradient(ellipse at 18% 20%, rgb(255 255 255 / 65%), transparent 30%),
+                linear-gradient(#c5e5e9 0%, #e9f1dc 72%, #b5cd94 72%, #d0dda5 100%);
+        }
+        .greenhouse-sun { position: absolute; top: 1.1rem; right: 1.4rem; font-size: 1.7rem; }
+        .greenhouse-slots {
+            position: relative; z-index: 1;
+            display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: .75rem; align-items: end; padding-top: 1.5rem;
+        }
+        .greenhouse-slots::after {
+            position: absolute; z-index: 0; right: -1rem; bottom: 0; left: -1rem;
+            height: 13px; border: 2px solid #8c704f; border-radius: 5px;
+            background: #c89964; content: "";
+        }
+        .greenhouse-slot {
+            position: relative; z-index: 1;
+            display: flex; min-width: 0; min-height: 126px;
+            align-items: end; justify-content: center; padding: .25rem; border-radius: 10px;
+        }
+        .plant-pot, .empty-spot {
+            display: grid; width: 100%; min-height: 105px; align-content: end;
+            justify-items: center; gap: .1rem; padding: .45rem .25rem;
+            border: 2px solid transparent; border-radius: 12px;
+            background: rgb(255 255 255 / 72%); color: var(--ink); text-align: center; cursor: grab;
+        }
+        .plant-pot:hover:not(:disabled) { background: #fffefa; color: var(--ink); }
+        .plant-pot.is-selected { border-color: #d49c3f; background: #fff4d4; box-shadow: 0 0 0 3px rgb(212 156 63 / 25%); }
+        .plant-pot:active { cursor: grabbing; }
+        .greenhouse-plant-art { font-size: 2.1rem; line-height: 1.2; }
+        .pot-shape {
+            display: block; width: 42px; height: 28px; border-top: 5px solid #8c4e35;
+            background: #c77b54; clip-path: polygon(0 0, 100% 0, 84% 100%, 16% 100%);
+        }
+        .plant-pot-name { max-width: 100%; overflow-wrap: anywhere; font-size: .78rem; font-weight: 700; }
+        .empty-spot {
+            align-content: center; border: 2px dashed rgb(80 110 80 / 35%);
+            background: rgb(255 255 255 / 30%); color: #526550; font-size: .78rem; cursor: pointer;
+        }
+        .empty-spot:hover:not(:disabled) { border-color: var(--leaf); background: rgb(255 255 255 / 75%); color: var(--leaf-dark); }
+        .greenhouse-tip { margin: .9rem 0 0; color: #514532; text-align: center; font-size: .92rem; }
+        .greenhouse-library { margin-top: 1rem; }
+        .greenhouse-card { border-color: #dfd4ac; }
+        .greenhouse-card .plant-heading { margin-bottom: .4rem; }
+        .saved-notes { margin: .6rem 0 0; padding-left: 1.2rem; }
+        .saved-notes li { margin: .6rem 0; }
+        .saved-notes p { margin: .15rem 0; }
+        .saved-prompt { color: var(--muted); font-size: .9rem; }
+        .journal-list { display: grid; gap: .65rem; margin: 0; padding: 0; list-style: none; }
+        .journal-entry { border-left: 4px solid var(--gold); padding: .25rem .75rem; }
+        .journal-entry p { margin: 0; }
+        .journal-meta { color: var(--muted); font-size: .85rem; }
+        .journal-empty { color: var(--muted); }
+        .status { min-height: 1.5em; margin: .75rem 0 0; color: var(--leaf-dark); font-weight: 700; }
+        footer { padding: 1rem; color: var(--muted); text-align: center; font-size: .9rem; }
+        @media (max-width: 650px) {
+            .topbar { align-items: flex-start; flex-direction: column; }
+            .intro-row { align-items: flex-start; flex-direction: column; }
+            .stats { text-align: left; }
+            .lower-grid { grid-template-columns: 1fr; }
+            .greenhouse-window { padding-right: .45rem; padding-left: .45rem; }
+            .greenhouse-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+            .greenhouse-slot { min-height: 112px; }
+            .plant-pot, .empty-spot { min-height: 95px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="topbar" aria-label="Main navigation">
+        <a class="brand" href="index.html">Kaitlyn Sarver</a>
+        <a href="index.html">← Back to home</a>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-inner">
+            <div class="icon" aria-hidden="true">🌼</div>
+            <h1>The Gratitude Garden</h1>
+            <p>Grow a garden one thoughtful moment at a time. Every watering asks you to notice a specific good thing in your life.</p>
+        </div>
+    </header>
+
+    <main>
+        <section aria-labelledby="garden-heading">
+            <div class="intro-row">
+                <div>
+                    <h2 id="garden-heading">Your garden</h2>
+                    <p>Each plant needs four prompted gratitude notes to bloom.</p>
+                </div>
+                <div class="stats" id="stats" aria-live="polite"></div>
+            </div>
+            <div class="garden-grid" id="garden" aria-live="polite"></div>
+            <p class="status" id="status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="greenhouse-section" aria-labelledby="greenhouse-heading">
+            <div class="intro-row">
+                <div>
+                    <h2 id="greenhouse-heading">🌿 Greenhouse</h2>
+                    <p>Save fully grown plants here to keep their notes and revisit them later.</p>
+                </div>
+            </div>
+            <div id="greenhouse"></div>
+        </section>
+
+        <div class="lower-grid">
+            <section class="panel" aria-labelledby="add-heading">
+                <h2 id="add-heading">Plant something new</h2>
+                <form class="add-form" id="add-plant-form">
+                    <div>
+                        <label for="plant-type">Choose a seed</label>
+                        <select id="plant-type" name="plant-type">
+                            <option value="sunflower">Sunflower 🌻</option>
+                            <option value="basil">Basil 🌿</option>
+                            <option value="tomato">Tomato 🍅</option>
+                        </select>
+                    </div>
+                    <p class="help-text">Seeds cost 3 coins. Selling a fully grown plant earns 5 coins. You start with 6 coins.</p>
+                    <div class="button-row">
+                        <button type="submit">Buy seed — 3 coins</button>
+                        <button class="button-secondary" type="button" id="reset-button">Reset garden</button>
+                    </div>
+                </form>
+                <p class="help-text">Your garden is saved in this browser on this device.</p>
+            </section>
+
+            <section class="panel" aria-labelledby="journal-heading">
+                <h2 id="journal-heading">Gratitude journal</h2>
+                <ul class="journal-list" id="journal"></ul>
+            </section>
+        </div>
+    </main>
+
+    <footer>One small moment of gratitude at a time.</footer>
+
+    <script>
+        "use strict";
+
+        const STORAGE_KEY = "gratitude-garden-v1";
+        const STARTING_COINS = 6;
+        const SEED_COST = 3;
+        const SALE_REWARD = 5;
+        const MAX_PLANTS = 8;
+        const GROWTH_STAGES = ["Seed", "Sprout", "Growing", "Blooming"];
+        const PROMPTS = [
+            "Name one person who made your day easier. What exactly did they do?",
+            "What is one ordinary thing you appreciated today, and why did it matter?",
+            "Describe a small moment that went well. What details do you remember?",
+            "What is something your body helped you do today that you are grateful for?",
+            "What small progress are you proud of, and what helped you make it?",
+            "Think of a place where you feel comfortable. What about it do you appreciate?",
+            "What is one thing you often take for granted? How does it help you?",
+            "Recall a moment that made you smile recently. What happened?",
+            "What is something you learned from a difficult moment, or someone who supported you through it?"
+        ];
+        const PLANT_TYPES = {
+            sunflower: { name: "Sunflower", emojis: ["🌰", "🌱", "🌿", "🌻"] },
+            basil: { name: "Basil", emojis: ["🌰", "🌱", "🌿", "🪴"] },
+            tomato: { name: "Tomato", emojis: ["🌰", "🌱", "🌿", "🍅"] }
+        };
+
+        function makeId() {
+            return Date.now().toString(36) + Math.random().toString(36).slice(2);
+        }
+
+        function choosePrompt(previousPrompt) {
+            const choices = PROMPTS.filter(prompt => prompt !== previousPrompt);
+            return choices[Math.floor(Math.random() * choices.length)];
+        }
+
+        function starterState() {
+            return {
+                coins: STARTING_COINS,
+                plants: [
+                    { id: makeId(), type: "sunflower", waterings: 0, notes: [], prompt: choosePrompt() },
+                    { id: makeId(), type: "basil", waterings: 0, notes: [], prompt: choosePrompt() }
+                ],
+                greenhouse: [],
+                entries: []
+            };
+        }
+
+        function loadState() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+                if (saved && Array.isArray(saved.plants) && Array.isArray(saved.entries)) {
+                    const normalizePlant = (plant, index) => ({
+                        ...plant,
+                        notes: Array.isArray(plant.notes) ? plant.notes : [],
+                        prompt: plant.prompt || choosePrompt(),
+                        slot: Number.isInteger(plant.slot) && plant.slot >= 0 ? plant.slot : index
+                    });
+                    return {
+                        coins: Number.isFinite(saved.coins) ? saved.coins : STARTING_COINS,
+                        plants: saved.plants.map(normalizePlant),
+                        greenhouse: Array.isArray(saved.greenhouse) ? saved.greenhouse.map(normalizePlant) : [],
+                        entries: saved.entries
+                    };
+                }
+            } catch (error) {
+                console.warn("Could not load the saved garden.", error);
+            }
+            return starterState();
+        }
+
+        let gardenState = loadState();
+        const gardenElement = document.getElementById("garden");
+        const greenhouseElement = document.getElementById("greenhouse");
+        let selectedGreenhousePlantId = null;
+        const journalElement = document.getElementById("journal");
+        const statsElement = document.getElementById("stats");
+        const statusElement = document.getElementById("status");
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(gardenState));
+            } catch (error) {
+                statusElement.textContent = "Your browser could not save the garden on this device.";
+            }
+        }
+
+        function element(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined) node.textContent = text;
+            return node;
+        }
+
+        function plantName(plant) {
+            return (PLANT_TYPES[plant.type] || PLANT_TYPES.sunflower).name;
+        }
+
+        function waterPlant(plantId, gratitude) {
+            const plant = gardenState.plants.find(item => item.id === plantId);
+            if (!plant || plant.waterings >= GROWTH_STAGES.length) return;
+
+            const type = PLANT_TYPES[plant.type] || PLANT_TYPES.sunflower;
+            const date = new Date().toISOString();
+            const prompt = plant.prompt || choosePrompt();
+            const note = { gratitude, prompt, date };
+            plant.notes.push(note);
+            gardenState.entries.unshift({
+                plantId: plant.id,
+                plantName: type.name,
+                gratitude,
+                prompt,
+                date
+            });
+            plant.waterings += 1;
+            plant.prompt = choosePrompt(prompt);
+            gardenState.entries = gardenState.entries.slice(0, 50);
+            saveState();
+            render();
+
+            statusElement.textContent = plant.waterings === GROWTH_STAGES.length
+                ? `Your ${type.name.toLowerCase()} bloomed. Save it in the greenhouse or sell it for ${SALE_REWARD} coins.`
+                : `Your ${type.name.toLowerCase()} is growing. Thanks for taking a moment to reflect.`;
+        }
+
+        function makeMatureActions(plant) {
+            const actions = element("div", "button-row");
+            const saveButton = element("button", "button-secondary", "Save to greenhouse");
+            saveButton.type = "button";
+            saveButton.addEventListener("click", () => moveToGreenhouse(plant.id));
+            const sellButton = element("button", "button-sale", `Sell for ${SALE_REWARD} coins`);
+            sellButton.type = "button";
+            sellButton.addEventListener("click", () => sellPlant(plant.id));
+            actions.append(saveButton, sellButton);
+            return actions;
+        }
+
+        function renderGarden() {
+            gardenElement.replaceChildren();
+            if (gardenState.plants.length === 0) {
+                gardenElement.append(element("p", "empty-garden", "No growing plants right now. Buy a seed below, or visit your greenhouse."));
+                return;
+            }
+
+            gardenState.plants.forEach(plant => {
+                const type = PLANT_TYPES[plant.type] || PLANT_TYPES.sunflower;
+                const waterings = Math.min(plant.waterings, GROWTH_STAGES.length);
+                const mature = waterings === GROWTH_STAGES.length;
+                const card = element("article", "plant-card");
+                const heading = element("div", "plant-heading");
+                const emoji = element("span", "plant-emoji", type.emojis[waterings]);
+                emoji.setAttribute("aria-hidden", "true");
+                const title = document.createElement("div");
+                title.append(element("h3", "", type.name));
+                if (mature) title.append(element("span", "mature-badge", "✨ Fully grown"));
+                heading.append(emoji, title);
+                card.append(heading);
+                card.append(element("p", "stage-label", mature ? "Ready for its next chapter" : GROWTH_STAGES[waterings]));
+
+                const track = element("div", "progress-track");
+                track.setAttribute("role", "progressbar");
+                track.setAttribute("aria-label", `${type.name} growth`);
+                track.setAttribute("aria-valuemin", "0");
+                track.setAttribute("aria-valuemax", String(GROWTH_STAGES.length));
+                track.setAttribute("aria-valuenow", String(waterings));
+                const fill = element("div", "progress-fill");
+                fill.style.width = `${waterings / GROWTH_STAGES.length * 100}%`;
+                track.append(fill);
+                card.append(track);
+                card.append(element("p", "progress-caption", `${waterings} of ${GROWTH_STAGES.length} grateful moments`));
+
+                if (mature) {
+                    card.append(element("p", "help-text", `This plant has ${plant.notes.length} saved journal notes.`));
+                    card.append(makeMatureActions(plant));
+                } else {
+                    const promptBox = element("div", "prompt-box");
+                    promptBox.append(element("strong", "", "Your prompt"));
+                    promptBox.append(element("p", "", plant.prompt || choosePrompt()));
+                    card.append(promptBox);
+
+                    const form = element("form", "water-form");
+                    // Handle empty notes in our own submit handler so browser validation
+                    // cannot prevent the handler from running before we show feedback.
+                    form.noValidate = true;
+                    const inputId = `gratitude-${plant.id}`;
+                    const label = element("label", "", "Write your gratitude note");
+                    label.htmlFor = inputId;
+                    const input = document.createElement("textarea");
+                    input.id = inputId;
+                    input.name = "gratitude";
+                    input.required = true;
+                    input.maxLength = 240;
+                    input.placeholder = "Include a specific detail…";
+                    input.setAttribute("aria-describedby", `${inputId}-help`);
+                    const help = element("p", "help-text", "Write what you are grateful for, then water your plant.");
+                    help.id = `${inputId}-help`;
+                    const button = element("button", "", "Save note & water");
+                    button.type = "submit";
+                    form.append(label, input, help, button);
+                    form.addEventListener("submit", event => {
+                        event.preventDefault();
+                        const gratitude = input.value.trim();
+                        if (!gratitude) {
+                            statusElement.textContent = "Write a gratitude note before watering this plant.";
+                            input.focus();
+                            return;
+                        }
+                        waterPlant(plant.id, gratitude);
+                    });
+                    card.append(form);
+                }
+                gardenElement.append(card);
+            });
+        }
+
+        function formatDate(dateValue) {
+            if (!dateValue) return "Date not recorded";
+            const date = new Date(dateValue);
+            if (Number.isNaN(date.getTime())) return "Date not recorded";
+            return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date);
+        }
+
+        function nextGreenhouseSlot() {
+            const occupied = new Set(gardenState.greenhouse.map(plant => plant.slot));
+            let slot = 0;
+            while (occupied.has(slot)) slot += 1;
+            return slot;
+        }
+
+        function moveGreenhousePlant(plantId, targetSlot) {
+            const plant = gardenState.greenhouse.find(item => item.id === plantId);
+            if (!plant || plant.slot === targetSlot) return;
+
+            const oldSlot = plant.slot;
+            const otherPlant = gardenState.greenhouse.find(item => item.slot === targetSlot);
+            plant.slot = targetSlot;
+            if (otherPlant) otherPlant.slot = oldSlot;
+
+            selectedGreenhousePlantId = null;
+            saveState();
+            render();
+            statusElement.textContent = otherPlant
+                ? `${plantName(plant)} and ${plantName(otherPlant)} swapped greenhouse spots.`
+                : `${plantName(plant)} moved to a new greenhouse spot.`;
+        }
+
+        function renderGreenhouse() {
+            greenhouseElement.replaceChildren();
+
+            const scene = element("div", "greenhouse-scene");
+            scene.setAttribute("aria-label", "Cozy greenhouse with movable potted plants");
+            scene.append(element("div", "greenhouse-roof"));
+            const windowFrame = element("div", "greenhouse-window");
+            const sun = element("span", "greenhouse-sun", "☀️");
+            sun.setAttribute("aria-hidden", "true");
+            windowFrame.append(sun);
+
+            const highestSlot = gardenState.greenhouse.reduce((highest, plant) => Math.max(highest, plant.slot || 0), -1);
+            const slotCount = Math.max(8, Math.ceil((highestSlot + 1) / 4) * 4);
+            const slots = element("div", "greenhouse-slots");
+
+            for (let slotNumber = 0; slotNumber < slotCount; slotNumber += 1) {
+                const slot = element("div", "greenhouse-slot");
+                const plant = gardenState.greenhouse.find(item => item.slot === slotNumber);
+                slot.addEventListener("dragover", event => event.preventDefault());
+                slot.addEventListener("drop", event => {
+                    event.preventDefault();
+                    const draggedId = event.dataTransfer.getData("text/plain");
+                    if (draggedId) moveGreenhousePlant(draggedId, slotNumber);
+                });
+
+                if (plant) {
+                    const type = PLANT_TYPES[plant.type] || PLANT_TYPES.sunflower;
+                    const pot = element("button", "plant-pot", "");
+                    pot.type = "button";
+                    pot.draggable = true;
+                    pot.setAttribute("aria-pressed", String(selectedGreenhousePlantId === plant.id));
+                    pot.setAttribute("aria-label", `${type.name}, saved bloom. Select to move it to another greenhouse spot.`);
+                    if (selectedGreenhousePlantId === plant.id) pot.classList.add("is-selected");
+                    pot.append(element("span", "greenhouse-plant-art", type.emojis[GROWTH_STAGES.length - 1]));
+                    pot.append(element("span", "pot-shape"));
+                    pot.append(element("span", "plant-pot-name", type.name));
+                    pot.addEventListener("click", () => {
+                        if (selectedGreenhousePlantId && selectedGreenhousePlantId !== plant.id) {
+                            moveGreenhousePlant(selectedGreenhousePlantId, slotNumber);
+                        } else {
+                            selectedGreenhousePlantId = selectedGreenhousePlantId === plant.id ? null : plant.id;
+                            renderGreenhouse();
+                            statusElement.textContent = selectedGreenhousePlantId
+                                ? `${type.name} selected. Choose another pot or empty spot to move it.`
+                                : "Plant selection cleared.";
+                        }
+                    });
+                    pot.addEventListener("dragstart", event => {
+                        event.dataTransfer.setData("text/plain", plant.id);
+                        event.dataTransfer.effectAllowed = "move";
+                    });
+                    slot.append(pot);
+                } else {
+                    const emptySpot = element("button", "empty-spot", "+ Empty spot");
+                    emptySpot.type = "button";
+                    emptySpot.setAttribute("aria-label", `Empty greenhouse spot ${slotNumber + 1}`);
+                    emptySpot.addEventListener("click", () => {
+                        if (selectedGreenhousePlantId) moveGreenhousePlant(selectedGreenhousePlantId, slotNumber);
+                        else statusElement.textContent = "Select a saved plant first, then choose an empty spot.";
+                    });
+                    slot.append(emptySpot);
+                }
+                slots.append(slot);
+            }
+
+            windowFrame.append(slots);
+            scene.append(windowFrame);
+            scene.append(element("p", "greenhouse-tip", "Drag a pot to rearrange it, or select a plant and click another spot. Pots swap when both spots are occupied."));
+            greenhouseElement.append(scene);
+
+            if (gardenState.greenhouse.length === 0) {
+                greenhouseElement.append(element("p", "empty-greenhouse", "Your greenhouse is waiting for its first saved bloom."));
+                return;
+            }
+
+            const library = element("div", "garden-grid greenhouse-library");
+            gardenState.greenhouse.forEach(plant => {
+                const type = PLANT_TYPES[plant.type] || PLANT_TYPES.sunflower;
+                const card = element("article", "greenhouse-card");
+                const heading = element("div", "plant-heading");
+                const emoji = element("span", "plant-emoji", type.emojis[GROWTH_STAGES.length - 1]);
+                emoji.setAttribute("aria-hidden", "true");
+                const title = document.createElement("div");
+                title.append(element("h3", "", type.name));
+                title.append(element("span", "mature-badge", "🌟 Saved bloom"));
+                heading.append(emoji, title);
+                card.append(heading);
+                card.append(element("p", "help-text", `Saved ${formatDate(plant.savedAt)} · ${plant.notes.length} gratitude notes`));
+
+                if (plant.notes.length > 0) {
+                    const notes = element("ol", "saved-notes");
+                    plant.notes.forEach(note => {
+                        const item = document.createElement("li");
+                        item.append(element("p", "saved-prompt", note.prompt || "Gratitude note"));
+                        item.append(element("p", "", `“${note.gratitude}”`));
+                        notes.append(item);
+                    });
+                    card.append(notes);
+                }
+                library.append(card);
+            });
+            greenhouseElement.append(library);
+        }
+
+        function renderJournal() {
+            journalElement.replaceChildren();
+            if (gardenState.entries.length === 0) {
+                journalElement.append(element("li", "journal-empty", "Your notes will appear here after you water a plant."));
+                return;
+            }
+
+            gardenState.entries.slice(0, 8).forEach(entry => {
+                const item = element("li", "journal-entry");
+                item.append(element("p", "", `“${entry.gratitude}”`));
+                let dateLabel = "Just now";
+                if (entry.date) dateLabel = formatDate(entry.date);
+                item.append(element("p", "journal-meta", `${entry.plantName || "Plant"} · ${dateLabel}`));
+                journalElement.append(item);
+            });
+        }
+
+        function renderStats() {
+            const grownCount = gardenState.plants.filter(plant => plant.waterings >= GROWTH_STAGES.length).length;
+            statsElement.replaceChildren();
+            const line = document.createElement("span");
+            line.append("🪙 Coins: ");
+            line.append(element("strong", "", String(gardenState.coins)));
+            line.append(" · Gratitude notes: ");
+            line.append(element("strong", "", String(gardenState.entries.length)));
+            line.append(" · Blooms: ");
+            line.append(element("strong", "", String(grownCount + gardenState.greenhouse.length)));
+            statsElement.append(line);
+        }
+
+        function render() {
+            renderGarden();
+            renderGreenhouse();
+            renderJournal();
+            renderStats();
+        }
+
+        function moveToGreenhouse(plantId) {
+            const index = gardenState.plants.findIndex(plant => plant.id === plantId);
+            if (index < 0) return;
+            const [plant] = gardenState.plants.splice(index, 1);
+            plant.savedAt = new Date().toISOString();
+            plant.slot = nextGreenhouseSlot();
+            gardenState.greenhouse.unshift(plant);
+            saveState();
+            render();
+            statusElement.textContent = `${plantName(plant)} saved in your greenhouse with its gratitude notes.`;
+        }
+
+        function sellPlant(plantId) {
+            const index = gardenState.plants.findIndex(plant => plant.id === plantId);
+            if (index < 0) return;
+            const plant = gardenState.plants[index];
+            if (!window.confirm(`Sell this fully grown ${plantName(plant).toLowerCase()} for ${SALE_REWARD} coins?`)) return;
+            gardenState.plants.splice(index, 1);
+            gardenState.coins += SALE_REWARD;
+            saveState();
+            render();
+            statusElement.textContent = `${plantName(plant)} sold. You earned ${SALE_REWARD} coins.`;
+        }
+
+        document.getElementById("add-plant-form").addEventListener("submit", event => {
+            event.preventDefault();
+            if (gardenState.plants.length >= MAX_PLANTS) {
+                statusElement.textContent = `Your growing garden is full. You can have up to ${MAX_PLANTS} plants growing at once.`;
+                return;
+            }
+            if (gardenState.coins < SEED_COST) {
+                statusElement.textContent = `You need ${SEED_COST} coins to buy a seed. Sell a fully grown plant to earn more.`;
+                return;
+            }
+            const selectedType = document.getElementById("plant-type").value;
+            gardenState.coins -= SEED_COST;
+            gardenState.plants.push({
+                id: makeId(),
+                type: selectedType,
+                waterings: 0,
+                notes: [],
+                prompt: choosePrompt()
+            });
+            saveState();
+            render();
+            statusElement.textContent = `${PLANT_TYPES[selectedType].name} seed planted. You have ${gardenState.coins} coins left.`;
+        });
+
+        document.getElementById("reset-button").addEventListener("click", () => {
+            if (!window.confirm("Reset everything? This clears your plants, coins, and gratitude journal from this browser.")) return;
+            gardenState = starterState();
+            saveState();
+            render();
+            statusElement.textContent = `Garden reset. You have ${STARTING_COINS} coins and two starter plants.`;
+        });
+
+        render();
+    </script>
+</body>
+</html>
